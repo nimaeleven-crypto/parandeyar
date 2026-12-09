@@ -6092,7 +6092,7 @@ function extraNotes10(add,t){
   add({id:'adv:'+t.slice(0,7),date:t,t:BL('وقت مشاور سالن است','Time for the salon advisor'),tn:BL('تحلیل ماهانهٔ دادهٔ سالن را بگیر.','Get the monthly analysis of your salon data.'),go:{a:'advisor'}});
 }
 /* ================= v18: diagnostics, customer mode, shelf aging, wholesale price, feed price history ================= */
-const APP_BUILD='v48';
+const APP_BUILD='v49';
 
 /* ---------- 1. diagnostics ---------- */
 const ERRK='ps-errlog';
@@ -6105,6 +6105,11 @@ function errPush(msg,src){
 }
 window.addEventListener('error',e=>{if(e&&e.target&&e.target!==window)return;errPush(e.message,(e.filename||'')+':'+(e.lineno||''))});
 window.addEventListener('unhandledrejection',e=>{const r=e&&e.reason;errPush((r&&(r.message||r.code))||String(r),'promise')});
+function storeCard(){
+  if(C.mode!=='local')return '';
+  const u='https://myket.ir/app/io.github.nimaeleven_crypto.twa';
+  return '<section class="card"><h3>📲 '+BL('دریافت و معرفی برنامه','Get and share the app')+'</h3><p class="sub">'+BL('اگر پرنده‌یار به کارتان آمد، دوستان پرورش‌دهنده‌تان را هم با لینک مایکت به آن دعوت کنید.','If Parandeyar helps you, invite your breeder friends with the Myket link.')+'</p><div class="sh-f"><a class="btn primary" href="'+u+'" target="_blank" rel="noopener">'+BL('دریافت از مایکت','Get it on Myket')+'</a></div></section>';
+}
 function diagCard(){
   const n=errLoad().length;
   return '<section class="card"><h3>🩺 '+BL('عیب‌یابی','Diagnostics')+'</h3><p class="sub">'+BL('اگر چیزی روی گوشی درست کار نکرد، این‌جا گزارش را کپی کن و برای من بفرست.','If something fails on your phone, copy the report here and send it to me.')+'</p><div class="sh-f"><button class="btn" data-act="diag">'+BL('گزارش و آزمایش دستگاه','Report and device checks')+(n?' ('+fan(n)+')':'')+'</button></div></section>';
@@ -7200,7 +7205,7 @@ function viewMe(){
     ((tasks.length||rems.length)?'':$t('<p class="sub">وظیفه تکراری (مثل شستن قفس) یا یادآور شخصی اضافه کنید.</p>'))+
     $t('<div class="sh-f"><button class="btn sm" data-act="task-new">+ وظیفه تکراری</button><button class="btn sm" data-act="rem-new">+ یادآور شخصی</button></div></section>');
   if(saved.length)h+=$t('<section class="card"><h3>مطالب ذخیره‌شده</h3><div class="list">')+saved.map(a=>'<button class="item" data-act="art" data-id="'+a.id+'"><div class="meta"><b>'+esc(a.t)+'</b><span>'+esc(a.sum)+'</span></div></button>').join('')+'</div></section>';
-  if(!isSimple())h+=badgesCard();h+='<details class="morehome" data-mh="tools"'+mhO('tools')+'><summary>'+BL('🧰 ابزارهای بیشتر: دفترچه‌ها، مالی، سلامت','🧰 More tools: notebooks, money, health')+'</summary>'+v19Card()+v20Card()+v21Card()+'</details>';h+='<details class="morehome" data-mh="set"'+mhO('set')+'><summary>'+BL('⚙️ تنظیمات و ابزار فنی','⚙️ Settings and technical tools')+'</summary>'+langCard()+comfortCard()+dataCheckCard()+simpleCard()+diagCard()+workerCard()+'</details>';h+=tRow([['weekly','🖼 '+BL('گزارش هفتگی (عکس)','Weekly report (image)')]]);h+=lookCard();
+  if(!isSimple())h+=badgesCard();h+='<details class="morehome" data-mh="tools"'+mhO('tools')+'><summary>'+BL('🧰 ابزارهای بیشتر: دفترچه‌ها، مالی، سلامت','🧰 More tools: notebooks, money, health')+'</summary>'+v19Card()+v20Card()+v21Card()+'</details>';h+='<details class="morehome" data-mh="set"'+mhO('set')+'><summary>'+BL('⚙️ تنظیمات و ابزار فنی','⚙️ Settings and technical tools')+'</summary>'+langCard()+comfortCard()+dataCheckCard()+simpleCard()+diagCard()+workerCard()+'</details>';h+=tRow([['weekly','🖼 '+BL('گزارش هفتگی (عکس)','Weekly report (image)')]]);h+=lookCard();h+=storeCard();
   h+='<section class="card"><h3>'+$t('راهنما و پشتیبانی')+'</h3><div class="chips" style="flex-wrap:wrap"><button class="btn" data-act="faq">'+$t('راهنما و سؤالات متداول')+'</button><button class="btn" data-act="tour">'+$t('راهنمای شروع')+'</button><button class="btn" data-act="support">'+$t('ارتباط با پشتیبانی')+'</button><button class="btn" data-act="about">'+$t('دربارهٔ ')+APP_NAME+'</button></div></section>';
   h+='<section class="card"><h3>'+$t('پشتیبان‌گیری، گزارش و نمونه')+'</h3><div class="sh-f"><button class="btn primary" data-act="export">'+$t('ذخیره فایل پشتیبان')+'</button><button class="btn" data-act="import-ui">'+$t('بازیابی از فایل')+'</button></div><div class="sh-f"><button class="btn" data-act="year-report">'+$t('گزارش سالانه')+'</button><button class="btn" data-act="year-img">'+$t('گزارش سال (تصویر)')+'</button></div><div class="sh-f"><button class="btn" data-act="csv" data-k="birds">'+$t('پرندگان (CSV)')+'</button><button class="btn" data-act="csv" data-k="money">'+$t('حساب‌ها (CSV)')+'</button><button class="btn" data-act="csv" data-k="clutches">'+$t('جوجه‌آوری (CSV)')+'</button></div><div class="sh-f"><button class="btn" data-act="ics">'+BL('📅 تقویم گوشی','📅 Phone calendar')+'</button></div><div class="sh-f"><button class="btn" data-act="demo">'+$t('افزودن اطلاعات نمونه')+'</button><button class="btn" data-act="demo-clear">'+$t('حذف نمونه‌ها')+'</button></div></section>';
   if(C.owner&&C.mode==='cloud'){
