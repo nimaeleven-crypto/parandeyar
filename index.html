@@ -482,7 +482,7 @@ let chain=Promise.resolve(),failShown=false;
 function enqueue(fn){chain=chain.then(fn).catch(e=>{if(!failShown){failShown=true;toast($t('ذخیره در پایگاه داده انجام نشد: ')+((e&&e.message)||$t('اتصال را بررسی کنید'))+'.')}});return chain}
 const LKEY='canary-salon-v2';
 function localSave(){try{localStorage.setItem(LKEY,JSON.stringify({S,PREF}))}catch(e){}}
-function localLoad(){try{const r=JSON.parse(localStorage.getItem(LKEY)||localStorage.getItem('canary-salon-v1')||'{}');const src=r.S||r;PCOLS.forEach(c=>{S[c]=Array.isArray(src[c])?src[c]:[]});if(r.PREF)PREF=Object.assign({saved:[],done:{},snooze:{}},r.PREF)}catch(e){}}
+function localLoad(){try{const r=JSON.parse(localStorage.getItem(LKEY)||localStorage.getItem('canary-salon-v1')||'{}');const src=r.S||r;PCOLS.forEach(c=>{S[c]=Array.isArray(src[c])?src[c]:[]});try{const pid=new Set(S.pairs.map(x=>x.id));S.clutches=S.clutches.filter(c=>pid.has(c.pairId))}catch(e){}if(r.PREF)PREF=Object.assign({saved:[],done:{},snooze:{}},r.PREF)}catch(e){}}
 const pbase=()=>C.db.doc('data/users/'+C.uid+'/salon');
 function put(col,o){
   o=clean(o);o.id=o.id||nid();
@@ -6092,7 +6092,7 @@ function extraNotes10(add,t){
   add({id:'adv:'+t.slice(0,7),date:t,t:BL('وقت مشاور سالن است','Time for the salon advisor'),tn:BL('تحلیل ماهانهٔ دادهٔ سالن را بگیر.','Get the monthly analysis of your salon data.'),go:{a:'advisor'}});
 }
 /* ================= v18: diagnostics, customer mode, shelf aging, wholesale price, feed price history ================= */
-const APP_BUILD='v49';
+const APP_BUILD='v50';
 
 /* ---------- 1. diagnostics ---------- */
 const ERRK='ps-errlog';
@@ -7231,12 +7231,13 @@ const ICONS={
 };
 const NAV=[['home','home',$t('خانه')],['salon','birds',$t('سالن')],['learn','learn',$t('آموزش')],['comm','market',$t('جامعه')],['me','me',$t('من')]];
 const VIEWS={home:viewHome,birds:viewBirds,pairs:viewPairs,health:viewHealth,sales:viewSales,money:viewMoney,stock:viewStock,dm:viewDm,learn:viewLearn,market:viewMarket,ask:viewAsk,chat:viewChat,me:viewMe};
-const getTab=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:'home'};
+const getTab=()=>{const h=location.hash.slice(1);return TABS.includes(h)&&!(C.mode==='local'&&GROUP[h]==='comm')?h:'home'};
 const BIRD_SVG='<svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="19" cy="23" rx="12" ry="10" fill="#F0B400"/><circle cx="28" cy="14" r="7" fill="#F0B400"/><path d="M34 13l5 2-5 3z" fill="#F4F8F1"/><circle cx="29.5" cy="12.6" r="1.4" fill="#12261D"/><path d="M8 24l-6 6 10-1z" fill="#C98F00"/><path d="M14 22c3 4 9 4 12 0" fill="none" stroke="#C98F00" stroke-width="1.6" stroke-linecap="round"/></svg>';
 function syncLabel(){return C.mode==='cloud'?$t('<span class="dot ok"></span>ذخیره آنلاین'):C.mode==='local'?$t('<span class="dot"></span>فقط این مرورگر'):$t('<span class="dot"></span>در حال اتصال')}
 let rq=0,forceChatScroll=false;
 function render(){cancelAnimationFrame(rq);rq=requestAnimationFrame(doRender)}
 function doRender(){
+  try{if(C.mode==='local'&&!document.getElementById('nocomm')){const st=document.createElement('style');st.id='nocomm';st.textContent='[data-act="sell-bird"],[data-act="listing-new"],[data-act="listing-edit"],[data-act="ask-new"],[data-act="dm-new"],[data-act="dm-open"],[data-act="profile"],[data-act="post"],[data-act="seller"],[data-act="room"]{display:none!important}';document.head.appendChild(st)}}catch(e){}
   try{langMigrate()}catch(e){}
   clearTimeout(window.__bc);window.__bc=setTimeout(()=>{try{checkBadges()}catch(e){}},4000);
   if(PREF.lang&&PREF.lang!==LANG&&!window.__lr){window.__lr=1;setLang(PREF.lang);if(LANG!==PREF.lang&&!/py_lang=/.test(window.name||'')&&localStorage.getItem('py_lang')!==PREF.lang){}}
@@ -7251,7 +7252,7 @@ function doRender(){
   app.innerHTML=
     '<header class="hdr"><div class="hdr-in"><div class="brand">'+BIRD_SVG+$t('<h1>پرنده‌یار</h1></div><span class="sync">')+syncLabel()+$t('</span><button class="icon-btn" data-act="gsearch" aria-label="جستجو"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button><button class="icon-btn" data-act="notes" aria-label="یادآورها"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>')+(due?'<span class="badge num">'+fan(due)+'</span>':'')+'</button></div></header>'+
     '<main class="main'+(tab==='chat'&&C.mode==='cloud'?' chatpad':'')+'" id="main">'+main+'</main>'+(tab==='chat'?chatComposer():'')+(['chat','ask','dm'].includes(tab)?'':$t('<button class="fab" data-act="quick" aria-label="افزودن سریع">+</button>'))+
-    $t('<nav class="nav" aria-label="بخش‌ها"><div class="nav-in">')+NAV.filter(n=>!(isSimple()&&(n[0]==='learn'||n[0]==='comm'))).map(n=>'<a href="#'+n[1]+'"'+(n[0]===grp?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n[0]]+'</svg>'+n[2]+'</a>').join('')+'</div></nav>';
+    $t('<nav class="nav" aria-label="بخش‌ها"><div class="nav-in">')+NAV.filter(n=>!(isSimple()&&(n[0]==='learn'||n[0]==='comm'))&&!(C.mode==='local'&&n[0]==='comm')).map(n=>'<a href="#'+n[1]+'"'+(n[0]===grp?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n[0]]+'</svg>'+n[2]+'</a>').join('')+'</div></nav>';
   restoreInputs(app,keep);
   try{postRender(app,tab)}catch(e){}
   if(tab==='chat'&&(near||forceChatScroll)){window.scrollTo(0,document.body.scrollHeight);forceChatScroll=false}
